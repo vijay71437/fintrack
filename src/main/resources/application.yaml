@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: fintrack
+
+  # ---- DataSource (MySQL with HikariCP Connection Pool) ----
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:fintrack}?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:12345}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: fintrackapphikaripool
+      minimum-idle: 10
+      maximum-pool-size: 50      # Tune based on DB server capacity
+      idle-timeout: 600000       # 10 minutes
+      connection-timeout: 30000  # 30 seconds
+      max-lifetime: 1800000        # 30 minutes
+      leak-detection-threshold: 60000  # Detect connection leaks after 1 min
+      connection-test-query: select 1
+
+  # ---- JPA / Hibernate ----
+  jpa:
+    hibernate:
+      ddl-auto: none   # Flyway manages schema — never use create/update in prod
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        formate_sql: false
+        jdbc:
+          batch_size: 50         # Batch inserts/updates for performance
+          fetch_size: 100
+        order_inserts: true
+        order_updates: true
+        generate_statistics: false
+        cache:
+          use_second_level_cache: false
+
+
